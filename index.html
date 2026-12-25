@@ -1,734 +1,815 @@
-<!doctype html>
-<html lang="zh">
+<!DOCTYPE html>
+<html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>照片墙</title>
-    <link rel="stylesheet" href="https://at.alicdn.com/t/font_1468805_yjhhrsdhdmn.css">
-    <link rel="stylesheet" type="text/css" href="css/css.css">
-    <link rel="stylesheet" type="text/css" href="css/slider.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>拾光 · 生活照片相册</title>
+<style>
+  :root {
+    --bg: #faf7f2;
+    --paper: #ffffff;
+    --paper-soft: #f4efe7;
+    --ink: #2d2924;
+    --ink-soft: #6c6358;
+    --ink-muted: #9a9083;
+    --accent: #b0684a;
+    --accent-soft: #f6e9e1;
+    --line: rgba(58, 45, 32, 0.10);
+    --shadow-sm: 0 2px 10px rgba(58, 45, 32, 0.05);
+    --shadow-md: 0 12px 32px rgba(58, 45, 32, 0.10);
+    --shadow-lg: 0 24px 70px rgba(30, 22, 15, 0.28);
+    --radius: 14px;
+    --serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  img, video { max-width: 100%; height: auto; }
+  button, input { font: inherit; }
+  button { cursor: pointer; }
+
+  /* 顶部导航 */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(250, 247, 242, 0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner {
+    max-width: 1320px; margin: 0 auto; padding: 12px 28px;
+    display: flex; align-items: center; gap: 18px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .brand-mark {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: var(--ink); color: #faf7f2;
+    display: grid; place-items: center; font-size: 17px;
+  }
+  .brand-text { line-height: 1.15; }
+  .brand-text strong { display: block; font-family: var(--serif); font-size: 17px; letter-spacing: .08em; }
+  .brand-text span { display: block; font-size: 10px; color: var(--ink-muted); letter-spacing: .18em; margin-top: 2px; }
+  .search-wrap {
+    flex: 1; max-width: 420px; margin-left: auto;
+    position: relative;
+  }
+  .search-wrap svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--ink-muted); }
+  .search-wrap input {
+    width: 100%; height: 38px; padding: 0 34px 0 38px;
+    border: 1px solid var(--line); border-radius: 999px;
+    background: var(--paper); color: var(--ink); outline: none;
+    font-size: 13px; transition: border-color .2s, box-shadow .2s;
+  }
+  .search-wrap input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .search-wrap input::placeholder { color: var(--ink-muted); }
+  .search-clear {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    width: 24px; height: 24px; border: 0; border-radius: 50%; background: var(--paper-soft);
+    color: var(--ink-soft); display: none; place-items: center; font-size: 14px; line-height: 1;
+  }
+  .search-clear.show { display: grid; }
+  .top-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .btn {
+    height: 38px; padding: 0 14px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--paper); color: var(--ink-soft);
+    font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px;
+    transition: all .2s; white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .btn.spinning svg { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* 主容器 */
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 0 28px 72px; }
+
+  /* Hero */
+  .hero {
+    padding: 52px 0 34px;
+    display: grid; grid-template-columns: 1.1fr 1fr; gap: 44px; align-items: center;
+  }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 11px; letter-spacing: .22em; color: var(--accent); font-weight: 600;
+    text-transform: uppercase;
+  }
+  .hero-eyebrow::before { content: ""; width: 26px; height: 1px; background: var(--accent); }
+  .hero h1 {
+    font-family: var(--serif); font-weight: 600;
+    font-size: clamp(32px, 4.2vw, 54px); line-height: 1.22;
+    letter-spacing: .04em; margin: 16px 0 14px;
+  }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero p { color: var(--ink-soft); font-size: 14.5px; line-height: 1.9; margin: 0; max-width: 460px; }
+  .stats { display: flex; flex-wrap: wrap; gap: 28px; margin-top: 28px; }
+  .stat-num { font-family: var(--serif); font-size: 28px; font-weight: 600; line-height: 1; }
+  .stat-label { font-size: 11.5px; color: var(--ink-muted); margin-top: 6px; letter-spacing: .06em; }
+  .hero-strip {
+    position: relative; height: 250px;
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+    align-items: center;
+  }
+  .strip-item {
+    height: 76%; border-radius: 10px; overflow: hidden; background: var(--paper-soft);
+    box-shadow: var(--shadow-sm); border: 3px solid var(--paper);
+    transform: rotate(var(--rot, 0deg)); transition: transform .35s, box-shadow .35s;
+    cursor: pointer; position: relative;
+  }
+  .strip-item:nth-child(2), .strip-item:nth-child(4) { height: 92%; }
+  .strip-item:hover { transform: rotate(0deg) translateY(-6px) scale(1.04); box-shadow: var(--shadow-md); z-index: 2; }
+  .strip-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .strip-item::after {
+    content: attr(data-title); position: absolute; inset: auto 0 0 0;
+    padding: 20px 8px 7px; font-size: 10px; color: #fff;
+    background: linear-gradient(transparent, rgba(0,0,0,.6));
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    opacity: 0; transition: opacity .25s;
+  }
+  .strip-item:hover::after { opacity: 1; }
+
+  /* 年份栏 */
+  .years-bar {
+    position: sticky; top: 63px; z-index: 30;
+    background: var(--bg); padding: 12px 0 14px;
+    border-bottom: 1px solid var(--line); margin-bottom: 28px;
+  }
+  .years-scroll {
+    display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .years-scroll::-webkit-scrollbar { display: none; }
+  .year-pill {
+    flex-shrink: 0; border: 1px solid var(--line); background: var(--paper);
+    color: var(--ink-soft); border-radius: 999px; padding: 7px 15px;
+    font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px;
+    transition: all .2s;
+  }
+  .year-pill small { font-size: 10px; color: var(--ink-muted); }
+  .year-pill:hover { border-color: var(--accent); color: var(--accent); }
+  .year-pill.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .year-pill.active small { color: rgba(255,255,255,.65); }
+
+  .result-line {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin: 0 0 18px; gap: 12px;
+  }
+  .result-line h2 {
+    font-family: var(--serif); font-size: 20px; font-weight: 600; margin: 0; letter-spacing: .04em;
+  }
+  .result-line span { font-size: 12px; color: var(--ink-muted); }
+
+  /* 相册网格 */
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(248px, 1fr));
+    gap: 22px;
+  }
+  .year-divider {
+    grid-column: 1 / -1; display: flex; align-items: center; gap: 14px;
+    margin: 18px 0 0; font-family: var(--serif); font-size: 22px; color: var(--ink);
+  }
+  .year-divider:first-child { margin-top: 0; }
+  .year-divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .year-divider small { font-family: var(--sans); font-size: 11px; color: var(--ink-muted); letter-spacing: .1em; }
+
+  .card {
+    background: var(--paper); border-radius: var(--radius); overflow: hidden;
+    border: 1px solid var(--line); box-shadow: var(--shadow-sm);
+    cursor: pointer; transition: transform .28s, box-shadow .28s, border-color .28s;
+    display: flex; flex-direction: column;
+  }
+  .card:hover { transform: translateY(-5px); box-shadow: var(--shadow-md); border-color: rgba(176,104,74,.28); }
+  .card-cover {
+    position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--paper-soft);
+  }
+  .card-cover img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+    opacity: 0; transition: opacity .5s, transform .5s;
+  }
+  .card-cover img.loaded { opacity: 1; }
+  .card:hover .card-cover img.loaded { transform: scale(1.05); }
+  .card-cover .fallback {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    color: var(--ink-muted); font-size: 12px; background: var(--paper-soft);
+  }
+  .badge {
+    position: absolute; right: 10px; top: 10px;
+    background: rgba(30, 25, 20, .62); backdrop-filter: blur(6px);
+    color: #fff; font-size: 11px; padding: 4px 9px; border-radius: 999px;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .card-body { padding: 14px 16px 16px; }
+  .card-title {
+    font-size: 15px; font-weight: 600; line-height: 1.45; margin: 0;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    min-height: 21px;
+  }
+  .card-meta {
+    margin-top: 9px; display: flex; align-items: center; justify-content: space-between;
+    font-size: 11.5px; color: var(--ink-muted);
+  }
+  .card-meta .date { font-variant-numeric: tabular-nums; letter-spacing: .03em; }
+  .card-meta .arrow { transition: transform .2s; color: var(--accent); }
+  .card:hover .card-meta .arrow { transform: translateX(3px); }
+
+  /* 状态区 */
+  .state {
+    text-align: center; padding: 80px 20px; color: var(--ink-soft);
+  }
+  .state .icon { font-size: 34px; margin-bottom: 12px; opacity: .5; }
+  .state h3 { font-family: var(--serif); font-weight: 600; font-size: 20px; margin: 0 0 8px; color: var(--ink); }
+  .state p { font-size: 13px; margin: 0 0 20px; line-height: 1.7; }
+  .skeleton-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(248px, 1fr)); gap: 22px; }
+  .skel { background: var(--paper); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); }
+  .skel-cover { aspect-ratio: 4/3; background: linear-gradient(90deg,#efe9e0 25%,#f6f1ea 50%,#efe9e0 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
+  .skel-line { height: 12px; margin: 16px; border-radius: 6px; background: #efe9e0; width: 65%; }
+  .skel-line.short { width: 38%; margin-top: 0; margin-bottom: 16px; }
+  @keyframes shimmer { to { background-position-x: -200%; } }
+
+  /* 页脚 */
+  footer {
+    border-top: 1px solid var(--line); padding: 26px 0 10px;
+    display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;
+    font-size: 11.5px; color: var(--ink-muted);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  /* 相册详情弹窗 */
+  .modal {
+    position: fixed; inset: 0; z-index: 80; display: none;
+    background: rgba(30, 25, 20, .52); backdrop-filter: blur(4px);
+    padding: 24px; overflow-y: auto;
+  }
+  .modal.open { display: block; }
+  .modal-panel {
+    max-width: 1080px; margin: 0 auto; background: var(--bg);
+    border-radius: 18px; box-shadow: var(--shadow-lg); overflow: hidden;
+    animation: pop .25s ease-out;
+  }
+  @keyframes pop { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+  .modal-head {
+    position: sticky; top: 0; z-index: 3;
+    background: rgba(255,255,255,.94); backdrop-filter: blur(12px);
+    padding: 18px 24px; border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; gap: 16px;
+  }
+  .modal-head-text { flex: 1; min-width: 0; }
+  .modal-head h2 { font-family: var(--serif); font-size: 22px; margin: 0 0 5px; font-weight: 600; overflow-wrap: anywhere; }
+  .modal-head .sub { font-size: 12px; color: var(--ink-muted); display: flex; gap: 14px; flex-wrap: wrap; }
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line);
+    background: var(--paper); color: var(--ink-soft); display: grid; place-items: center;
+    flex-shrink: 0; transition: all .2s;
+  }
+  .icon-btn:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .modal-body { padding: 24px; }
+  .media-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px;
+  }
+  .media-item {
+    position: relative; border-radius: 10px; overflow: hidden; background: var(--paper-soft);
+    border: 1px solid var(--line); aspect-ratio: 4 / 3; cursor: zoom-in;
+  }
+  .media-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .35s, opacity .4s; opacity: 0; }
+  .media-item img.loaded { opacity: 1; }
+  .media-item:hover img.loaded { transform: scale(1.04); }
+  .media-item .idx {
+    position: absolute; left: 8px; bottom: 8px; font-size: 10px; color: #fff;
+    background: rgba(0,0,0,.5); padding: 2px 7px; border-radius: 999px; opacity: 0; transition: opacity .2s;
+  }
+  .media-item:hover .idx { opacity: 1; }
+  .media-item video {
+    width: 100%; height: 100%; object-fit: contain; display: block; background: #1c1814;
+  }
+  .media-item .vtag {
+    position: absolute; right: 8px; top: 8px; font-size: 10px; color: #fff;
+    background: rgba(0, 0, 0, .55); padding: 2px 7px; border-radius: 999px;
+    pointer-events: none;
+  }
+
+  /* 灯箱 */
+  .lightbox {
+    position: fixed; inset: 0; z-index: 100; display: none;
+    background: rgba(12, 10, 8, .94); color: #fff;
+    align-items: center; justify-content: center; flex-direction: column;
+  }
+  .lightbox.open { display: flex; }
+  .lb-stage { flex: 1; width: 100%; display: flex; align-items: center; justify-content: center; padding: 20px 76px; min-height: 0; }
+  .lb-stage img { max-width: 100%; max-height: 100%; object-fit: contain; box-shadow: 0 12px 50px rgba(0,0,0,.5); border-radius: 3px; }
+  .lb-nav {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(255,255,255,.22);
+    background: rgba(255,255,255,.08); color: #fff; display: grid; place-items: center;
+    transition: background .2s;
+  }
+  .lb-nav:hover { background: rgba(255,255,255,.22); }
+  .lb-prev { left: 20px; } .lb-next { right: 20px; }
+  .lb-close { position: absolute; right: 20px; top: 20px; background: rgba(255,255,255,.1); color: #fff; border-color: rgba(255,255,255,.22); }
+  .lb-close:hover { background: rgba(255,255,255,.25); }
+  .lb-bar {
+    padding: 14px 20px 20px; text-align: center; font-size: 12.5px; color: rgba(255,255,255,.75);
+    display: flex; flex-direction: column; gap: 6px; align-items: center;
+  }
+  .lb-bar strong { color: #fff; font-family: var(--serif); font-size: 15px; font-weight: 500; }
+  .lb-bar a { color: rgba(255,255,255,.6); font-size: 11.5px; text-decoration: none; }
+  .lb-bar a:hover { color: #fff; }
+
+  body.no-scroll { overflow: hidden; }
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; gap: 26px; padding-top: 34px; }
+    .hero-strip { height: 160px; }
+    .years-bar { top: 62px; }
+  }
+  @media (max-width: 640px) {
+    .years-bar { top: 107px; }
+    .topbar-inner { padding: 10px 14px; gap: 10px; flex-wrap: wrap; }
+    .brand-text span { display: none; }
+    .search-wrap { order: 3; flex: 1 0 100%; max-width: none; margin-left: 0; }
+    .top-actions { margin-left: auto; }
+    .btn .btn-label { display: none; }
+    .wrap { padding: 0 14px 48px; }
+    .grid, .skeleton-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .card-cover { aspect-ratio: 1 / 1; }
+    .card-body { padding: 10px 11px 12px; }
+    .card-title { font-size: 13px; }
+    .card-meta { font-size: 10px; }
+    .year-divider { font-size: 18px; }
+    .modal { padding: 0; }
+    .modal-panel { border-radius: 0; min-height: 100%; }
+    .modal-body { padding: 12px; }
+    .media-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .lb-stage { padding: 12px 12px; }
+    .lb-nav { width: 40px; height: 40px; }
+    .lb-prev { left: 8px; } .lb-next { right: 8px; }
+  }
+</style>
 </head>
 <body>
-<!--<audio src="4.m4a" autoplay loop="loop" style="display: none;"></audio>-->
-<div class="photos">
-    <transition name="slide">
-        <div class="bg" v-if="bgload"><img :src="bg"></div>
-    </transition>
-    <div class="timeLine">
-        <div class="line"></div>
-        <div class="yearList">
-            <ul>
-                <li @click="curyearlist(item)" :class="{cur:item===curyear}" v-for="item in years">{{item}}<i>{{getNum(item)}}</i>
-                </li>
-            </ul>
-        </div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      </div>
+      <div class="brand-text"><strong>拾光相册</strong><span>LIFE IN FRAMES</span></div>
     </div>
-    <div class="album">
-        <ul>
-            <li class="pic" v-for="(item,xh) in album" :key="xh">
-                <div class="picl" @mouseenter="me" @mouseleave="ml" @click="tanWin(item.id)">
-                    <img :src="item.tpic">
-                    <div class="jiao" v-if="item.tj==='1'" v-cloak>推荐</div>
-                    <div class="time">{{item.mtime}}</div>
-                    <div class="title">{{item.title}}</div>
-                    <div class="mark"></div>
-                </div>
-            </li>
-        </ul>
-        <div class="pager">
-            <span @click="page=xh+1" v-for="(item,xh) in totalPage" :class="{cur:page===xh+1}" :key="xh">{{item}}</span>
-        </div>
+    <div class="search-wrap">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="search" type="search" placeholder="搜索相册标题或年份…" autocomplete="off">
+      <button class="search-clear" id="searchClear" title="清除搜索" aria-label="清除搜索">×</button>
     </div>
-    <div class="lee-slide-image">
-        <transition name="fade">
-            <div class="float-slide" v-cloak v-if="show">
-                <div class="slidecontainer" @mousedown.prevent="mousedown" @mousemove.prevent="mousemove"
-                     @mouseup.stop="mouseup" @mouseleave="mouseleave" @touchstart.prevent="touchstart"
-                     @touchmove.prevent="touchmove"
-                     @touchend.stop="touchend"
-                     :style="{transition:isdown?'all .0s':'all .2s ease-in-out',transform:'translateX('+(movex+posx)+'px)'}">
-                    <div class="slide" v-for="(item,xh) in config" :key="xh">
-                        <video :src="item" v-if="item.indexOf('mp3')>-1" autoPlay loop></video>
-                        <img :src="item" v-else>
-                    </div>
-                </div>
-                <div class="thumbpic">
-                    <ul @mousedown.stop.prevent="mousedown1" @mousemove.stop.prevent="mousemove1"
-                        @mouseup="mouseup1" @mouseleave="mouseleave1" @touchstart.stop.prevent="touchstart1"
-                        @touchmove.stop.prevent="touchmove1"
-                        @touchend="touchend1"
-                        :style="{transition:isdown1?'all .0s':'all .2s ease-in-out',transform:'translateX('+(movex1+posx1)+'px)'}">
-                        <li :class="{cur:curpage===xh+1}" v-for="(item,xh) in config" :key="xh" @click="curpage=xh+1"
-                            @touchend="curpage=xh+1">
-                            <video :src="item" v-if="item.indexOf('mp3')>-1"></video>
-                            <img :src="item" v-else>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </transition>
-        <div class="close" @click="gb" v-cloak v-if="show"></div>
-        <div class="page" v-cloak v-if="show"><span>{{curpage}}</span>/{{config.length}} <span>{{albumName}}</span>
-        </div>
-        <transition name="fade">
-            <div class="mark" v-cloak v-if="show"></div>
-        </transition>
+    <div class="top-actions">
+      <button class="btn" id="sortBtn" title="切换排序">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h13M3 12h9M3 18h5"/><path d="m17 15 3 3 3-3M20 18V6"/></svg>
+        <span class="btn-label" id="sortLabel">最新优先</span>
+      </button>
+      <button class="btn" id="refreshBtn" title="从 Supabase 重新加载">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        <span class="btn-label">刷新</span>
+      </button>
     </div>
-    <div class="qieBg" @click="qiebg">
-        <div class="tip">背景切换</div>
-        <div class="iconfont iconkuozhanshuxing"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">A PHOTO JOURNAL · 2009 — 2026</div>
+      <h1>把日子，<em>装订成册</em></h1>
+      <p>那些走过的街、吃过的饭、团聚的春节与随手拍下的光影，都在这里按时间静静排好。点开任意一本，翻看当时的每一帧。</p>
+      <div class="stats" id="stats">
+        <div><div class="stat-num">—</div><div class="stat-label">相册本数</div></div>
+        <div><div class="stat-num">—</div><div class="stat-label">照片张数</div></div>
+        <div><div class="stat-num">—</div><div class="stat-label">视频片段</div></div>
+        <div><div class="stat-num">—</div><div class="stat-label">记录年份</div></div>
+      </div>
     </div>
-    <div class="musicTool">
-        <div class="music">
-            <div class="iconfont iconziyuan1" @click="prev"></div>
-            <div class="iconfont iconbofang" :class="{disabled:!canplay}" v-if="!play" @click="playmucis"></div>
-            <div class="iconfont iconstop" v-if="play" @click="pausemucis"></div>
-            <div class="iconfont iconziyuan" @click="next"></div>
-            <div class="musicinfo">
-                <audio id="mymusic" autoplay></audio>
-                <div class="info">
-                    <div class="nameauthor" v-if="music[xh]">{{music[xh].name}} - {{music[xh].author}}</div>
-                    <div class="musictime"><em>{{curtime | ge}}</em> / <em>{{total | ge}}</em></div>
-                </div>
-                <div id="jd" class="jd"></div>
-            </div>
-        </div>
+    <div class="hero-strip" id="heroStrip" aria-label="最近相册精选"></div>
+  </section>
+
+  <nav class="years-bar" aria-label="按年份筛选">
+    <div class="years-scroll" id="years"></div>
+  </nav>
+
+  <div class="result-line">
+    <h2 id="resultTitle">全部相册</h2>
+    <span id="resultCount">加载中…</span>
+  </div>
+
+  <div id="content"></div>
+
+  <footer>
+    <div>拾光相册 · 数据实时读取自 Supabase <code>life</code> 数据表</div>
+    <div id="syncInfo">—</div>
+  </footer>
+</main>
+
+<div class="modal" id="albumModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <div class="modal-head-text">
+        <h2 id="modalTitle"></h2>
+        <div class="sub" id="modalSub"></div>
+      </div>
+      <button class="icon-btn" id="modalClose" aria-label="关闭相册">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
     </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
 </div>
-<script src="js/vue.js"></script>
-<script src="js/TweenMax.min.js"></script>
-<script src="js/axios.min.js"></script>
-<script src="js/music_like.js"></script>
-<script src="js/slider.js"></script>
-<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
-<script src="https://cdn.bootcss.com/qs/6.7.0/qs.min.js"></script>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="照片大图">
+  <button class="icon-btn lb-close" id="lbClose" aria-label="关闭大图">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+  </button>
+  <button class="lb-nav lb-prev" id="lbPrev" aria-label="上一张">‹</button>
+  <div class="lb-stage"><img id="lbImg" alt=""></div>
+  <button class="lb-nav lb-next" id="lbNext" aria-label="下一张">›</button>
+  <div class="lb-bar">
+    <strong id="lbTitle"></strong>
+    <div id="lbCount"></div>
+    <a id="lbOpen" href="#" target="_blank" rel="noopener">在新标签页打开原图</a>
+  </div>
+</div>
+
 <script>
-    new Vue({
-        el: '.photos',
-        data: {
-            bgload: false,
-            albumAll: [],
-            bg: '',
-            album: [],
-            sw: 0,//窗口宽度
-            column: 6,//列
-            row: 3,//行
-            page: 1,
-            totalPage: 0,
-            show: false,//图片浏览是否显示
-            albumName: '',
-            config: [],//pics
-            posx: 0,
-            movex: 0,
-            isdown: false,
-            oldx: 0,
-            curpage: 1,//滑动到第几张
-            years: [],
-            curyear: new Date().getFullYear(),
-            posx1: 0,
-            movex1: 0,
-            isdown1: false,
-            oldx1: 0,
-            mymusic: document.getElementById('mymusic'),
-            music: music, //存放播放列表
-            play: false,
-            xh: 0, //播放的音乐的序号
-            curtime: 0, //播放當前時間
-            total: 0, //音樂總長度
-            temcurtime: 0, //暫停播放後臨時保存，
-            setinter: '', //保存定時器名稱
-            si1: '',
-            first: true,//这个用来标记是不是第一次页面加载，这样来判断音乐是不是可
-            canplay: false,
-            base: null,
-        },
-        filters: {
-            ge: function (value) {
-                var fen = Math.floor(value / 60)
-                var yu = Math.floor(value % 60)
-                if (fen < 10) {
-                    fen = '0' + fen
-                } else {
-                    fen = fen
-                }
-                if (yu < 10) {
-                    yu = '0' + yu
-                } else {
-                    yu = yu
-                }
-                return fen + ':' + yu
-            }
-        },
-        watch: {
-            sw: {
-                immediate: true,
-                handler(value) {
-                    if (value) {
-                        this.posx = -value * (this.curpage - 1)
-                        if (value > 1200) {
-                            this.column = 5
-                        } else if (value > 992) {
-                            this.column = 4
-                        } else if (value > 768) {
-                            this.column = 3
-                        } else {
-                            this.column = 2
-                            this.row = 4
-                        }
-                    }
-                }
-            },
-            column: {
-                immediate: true,
-                handler(value) {
-                    this.chuli('column')
-                    this.page = 1
-                }
-            },
-            page: {
-                immediate: true,
-                handler(value) {
-                    this.chuli('page')
-                }
-            },
-            curyear: {
-                immediate: true,
-                handler(value) {
-                    this.chuli('curyear')
-                    this.page = 1
-                }
-            },
-            curpage: {
-                immediate: true,
-                handler(value) {
-                    this.posx = -this.sw * (value - 1)
-                    this.$nextTick(() => {
-                        if (this.show) {
-                            let target = document.querySelector('.thumbpic')
-                            let curtarget = target.querySelector('.cur')
-                            let liw = curtarget.offsetWidth + 5
-                            let maxw = -(liw * this.config.length - target.offsetWidth)
-                            if (curtarget.offsetLeft + 2 * liw + this.posx1 > target.offsetWidth) {
-                                this.posx1 -= 2 * liw
-                                if (this.posx1 <= maxw) {
-                                    this.posx1 = maxw
-                                }
-                            }
-                            if (curtarget.offsetLeft - 2 * liw + this.posx1 < 0) {
-                                this.posx1 += 2 * liw
-                                if (this.posx1 >= 0) {
-                                    this.posx1 = 0
-                                }
-                            }
-                            //
+(() => {
+  'use strict';
 
-                            let slide = document.querySelectorAll('.slide')
-                            slide.forEach((el) => {
-                                let video = el.querySelector('video')
-                                if (video) {
-                                    video.pause()
-                                }
-                            })
-                            let video = slide[value - 1].querySelector('video')
-                            if (video) {
-                                video.play()
-                            }
-                        }
-                    });
-                }
-            },
-            show: {
-                immediate: true,
-                handler(value) {
-                    if (!value) {
-                        this.posx = 0
-                        this.movex = 0
-                        this.posx1 = 0
-                        this.movex1 = 0
-                        this.curpage = 1
-                    } else {
-                        this.$nextTick(() => {
-                            let slide = document.querySelectorAll('.slide')
-                            slide.forEach((el) => {
-                                let video = el.querySelector('video')
-                                if (video) {
-                                    video.pause()
-                                }
-                            })
-                            let video = slide[value - 1].querySelector('video')
-                            if (video) {
-                                video.play()
-                            }
-                        })
-                    }
-                }
-            },
-            xh: {
-                immediate: true,
-                handler(value) {
-                    //this.curtime=0
-                    //this.temcurtime=0
-                    clearInterval(this.setinter)
-                    //this.mymusic.pause()
-                    setTimeout(() => {
-                        this.canplay = true
-                        this.preloadAudio(this.music[value].url)
-                    }, 10)
-                }
-            },
-            curtime: {
-                immediate: true,
-                handler(value) {
-                    this.$nextTick(function () {
-                        if (value == 0) {
-                            this.si1.disabled()
-                        } else {
-                            this.si1.enabled()
-                        }
-                    })
-                }
-            }
-        },
-        mounted() {
-            document.addEventListener('mousewheel', (e) => {
-                if (this.show) {
-                    if (e.deltaY < 80) {
-                        this.curpage--
-                    }
-                    if (e.deltaY > 80) {
-                        this.curpage++
-                    }
-                    if (this.curpage < 1) {
-                        this.curpage = 1
-                    }
-                    if (this.curpage > this.config.length) {
-                        this.curpage = this.config.length
-                    }
-                }
-            })
-            document.addEventListener('keydown', (e) => {
-                if (this.show) {
-                    if (e.key === 'Escape') {
-                        this.show = false
-                    }
-                    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-                        this.curpage--
-                    }
-                    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-                        this.curpage++
-                    }
-                    if (this.curpage < 1) {
-                        this.curpage = 1
-                    }
-                    if (this.curpage > this.config.length) {
-                        this.curpage = this.config.length
-                    }
-                }
-            })
+  // Supabase 公开可发布密钥（sb_publishable_），供浏览器端直接读取 life 表
+  const CONFIG = {
+    supabaseUrl: 'https://pmfxqcqvqrhxnxyotyzp.supabase.co',
+    apiKey: 'sb_publishable_T98PsjOazNXjyak2nXPwDg_ox52NaWg',
+    table: 'life'
+  };
 
-            //设置屏幕大小
-            this.sw = window.innerWidth
-            window.addEventListener('resize', () => {
-                this.sw = window.innerWidth
-            })
-            //设置背景
-            let bgimg = new Image()
-            bgimg.src = 'https://picsum.photos/1920/920'
-            bgimg.onload = () => {
-                this.bgload = true
-                this.bg = bgimg.src
-            }
+  const HOST = new URL(CONFIG.supabaseUrl).host;
+  const state = {
+    rows: [], year: 'all', query: '', sort: 'desc',
+    activeAlbum: null, lbImages: [], lbIndex: 0
+  };
 
+  const $ = (id) => document.getElementById(id);
+  const content = $('content');
+  const yearsEl = $('years');
 
-            //设置albumAll
+  function safeUrl(raw) {
+    if (!raw) return null;
+    try {
+      const u = new URL(String(raw).trim(), CONFIG.supabaseUrl + '/');
+      return (u.protocol === 'https:' && u.host === HOST) ? u.href : null;
+    } catch { return null; }
+  }
 
-            this.getBase()
-            this.getData()
+  function parseMedia(html) {
+    const doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
+    const out = [];
+    for (const el of doc.body.querySelectorAll('img, video, audio')) {
+      const url = safeUrl(el.getAttribute('src'));
+      if (!url) continue;
+      out.push({ url, type: el.tagName === 'IMG' ? 'image' : 'video' });
+    }
+    return out;
+  }
 
+  function yearOf(row) {
+    const m = /^(\d{4})/.exec(String(row.mtime || ''));
+    return m ? m[1] : '未知';
+  }
 
+  function formatDate(s) {
+    if (!s) return '日期未记录';
+    const parts = String(s).split('-');
+    return parts.length >= 3 ? `${parts[0]} 年 ${+parts[1]} 月 ${+parts[2]} 日` : String(s);
+  }
 
-            //设置动效
-            this.$nextTick(() => {
-                //
-                TweenMax.set(['.time', '.title'],
-                    {
-                        y: 100
-                    })
-                //
-            });
-            //滑块
-            this.si1 = new Slider(
-                '#jd', {
-                    theme: 'green', //red,yellow,black,green,
-                    size: 's', //s,m,l
-                    initvalue: 0, //初始值
-                    showtip: false,
-                    slideend: (val, string) => {
-                        if (string == 'end') {
-                            clearInterval(this.setinter)
-                            this.temcurtime = val * this.total / 100
-                            this.chulimusic()
-                        }
-                        if (string == 'move') {
-                            clearInterval(this.setinter)
-                            this.temcurtime = val * this.total / 100
-                            this.curtime = val * this.total / 100
-                            //this.temcurtime = val * this.total / 100
-                            //this.chulimusic()
-                        }
+  function el(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = String(text);
+    return n;
+  }
 
-                    }
-                });
-        },
-        computed: {},
-        methods: {
-            async getBase() {
-                const {createClient} = supabase
-                this.base = createClient('https://pmfxqcqvqrhxnxyotyzp.supabase.co', 'sb_publishable_T98PsjOazNXjyak2nXPwDg_ox52NaWg')
-            },
-            async getData() {
-                const {data} = await this.base.from('life').select().order('mtime', {ascending: false})
-                this.albumAll = data
-                let years = []
-                this.albumAll.forEach((el, index) => {
-                    years[index] = Number(el.mtime.split('-')[0])
-                })
-                this.years = Array.from(new Set(years))
-                this.chuli('curyear')
+  const lazyObserver = 'IntersectionObserver' in window ? new IntersectionObserver((entries, obs) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      const img = entry.target;
+      if (img.dataset.src) { img.src = img.dataset.src; delete img.dataset.src; }
+      obs.unobserve(img);
+    }
+  }, { rootMargin: '260px' }) : null;
 
+  function photoEl(url, alt, lazy = true, onLoadClass = 'loaded') {
+    const img = document.createElement('img');
+    img.alt = alt || '';
+    img.decoding = 'async';
+    img.addEventListener('load', () => img.classList.add(onLoadClass), { once: true });
+    img.addEventListener('error', () => {
+      img.remove();
+      const fb = el('div', 'fallback', '照片暂时无法加载');
+      if (img.parentNode) img.parentNode.appendChild(fb);
+    }, { once: true });
+    if (lazy && lazyObserver) {
+      img.dataset.src = url;
+      lazyObserver.observe(img);
+    } else {
+      img.src = url;
+    }
+    if (img.complete && img.naturalWidth > 0) img.classList.add(onLoadClass);
+    return img;
+  }
 
-            },
-            getNum(from) {
+  async function loadData() {
+    const btn = $('refreshBtn');
+    btn.disabled = true;
+    btn.classList.add('spinning');
+    content.innerHTML = '<div class="skeleton-grid">' + Array.from({ length: 8 }, () =>
+      '<div class="skel"><div class="skel-cover"></div><div class="skel-line"></div><div class="skel-line short"></div></div>').join('') + '</div>';
+    try {
+      const url = `${CONFIG.supabaseUrl}/rest/v1/${encodeURIComponent(CONFIG.table)}?select=id,title,mtime,tpic,nr&order=mtime.desc`;
+      const ctrl = new AbortController();
+      const timeout = setTimeout(() => ctrl.abort(), 12000);
+      let res;
+      try {
+        res = await fetch(url, {
+          headers: { apikey: CONFIG.apiKey, Authorization: 'Bearer ' + CONFIG.apiKey },
+          signal: ctrl.signal
+        });
+      } finally { clearTimeout(timeout); }
+      if (!res.ok) throw new Error(`Supabase 返回 HTTP ${res.status}`);
+      const raw = await res.json();
+      if (!Array.isArray(raw)) throw new Error('数据格式不符合预期');
+      state.rows = raw.map(r => {
+        const media = parseMedia(r.nr);
+        return {
+          id: r.id,
+          title: String(r.title || '未命名相册'),
+          mtime: String(r.mtime || ''),
+          year: yearOf(r),
+          cover: safeUrl(r.tpic) || (media.find(m => m.type === 'image') || {}).url || null,
+          media,
+          photoCount: media.filter(m => m.type === 'image').length,
+          videoCount: media.filter(m => m.type === 'video').length
+        };
+      });
+      renderStats();
+      renderHeroStrip();
+      renderYears();
+      renderGrid();
+      $('syncInfo').textContent = `已同步 ${new Date().toLocaleString('zh-CN')}`;
+    } catch (err) {
+      content.innerHTML = '';
+      const box = el('div', 'state');
+      box.appendChild(el('div', 'icon', '⚠'));
+      box.appendChild(el('h3', '', '暂时没能读到相册数据'));
+      box.appendChild(el('p', '', `${err.message}。请检查网络连接或 Supabase 项目的 life 表权限后重试。`));
+      const retry = el('button', 'btn', '重新加载');
+      retry.onclick = loadData;
+      box.appendChild(retry);
+      content.appendChild(box);
+    } finally {
+      btn.disabled = false;
+      btn.classList.remove('spinning');
+    }
+  }
 
-                let fi = this.albumAll.filter((el) => {
-                    if (isNaN(from)) {
-                        return el.tj === '1'
-                    } else {
-                        return el.mtime.indexOf(from) > -1
-                    }
-                })
-                return fi.length
+  function renderStats() {
+    const rows = state.rows;
+    const photos = rows.reduce((s, r) => s + r.photoCount, 0);
+    const videos = rows.reduce((s, r) => s + r.videoCount, 0);
+    const years = new Set(rows.map(r => r.year).filter(y => /^\d{4}$/.test(y)));
+    const span = years.size ? `${Math.min(...years)}–${Math.max(...years)}` : '—';
+    const nums = [rows.length, photos, videos, years.size];
+    const labels = ['相册本数', '照片张数', '视频片段', '记录年份'];
+    $('stats').innerHTML = nums.map((n, i) =>
+      `<div><div class="stat-num">${n.toLocaleString('zh-CN')}</div><div class="stat-label">${labels[i] === '记录年份' ? span : labels[i]}</div></div>`
+    ).join('');
+  }
 
+  function renderHeroStrip() {
+    const strip = $('heroStrip');
+    strip.innerHTML = '';
+    const picks = [...state.rows].sort((a, b) => (b.mtime || '').localeCompare(a.mtime || '')).slice(0, 5);
+    const rots = ['-3deg', '2deg', '-1.5deg', '3deg', '-2deg'];
+    picks.forEach((row, i) => {
+      if (!row.cover) return;
+      const item = el('div', 'strip-item');
+      item.style.setProperty('--rot', rots[i]);
+      item.dataset.title = row.title;
+      item.title = `${row.title} · ${formatDate(row.mtime)}`;
+      item.appendChild(photoEl(row.cover, row.title, true));
+      item.onclick = () => openAlbum(row);
+      strip.appendChild(item);
+    });
+  }
 
-            },
-            qiebg() {
-                //设置背景
-                this.bgload = false
-                this.bg = ''
-                let bgimg = new Image()
-                bgimg.src = 'https://picsum.photos/1920/920?random=' + Math.random()
-                bgimg.onload = () => {
-                    this.bgload = true
-                    this.bg = bgimg.src
-                }
-            },
-            curyearlist(el) {
-                this.curyear = el
-            },
-            chuli(from) {
-                if (from === 'curyear' || from === 'page') {
-                    TweenMax.set('.pic', {
-                        z: -21200,
-                        rotationY: 0,
-                        opacity: 0
-                    })
-                }
-                let num = this.column * this.row
-                //album进行处理
-                let fi = this.albumAll.filter((el) => {
-                    if (isNaN(this.curyear)) {
-                        return el.tj === '1'
-                    } else {
-                        return el.mtime.indexOf(this.curyear) > -1
-                    }
-                })
-                let fii = fi.filter((el, index) => {
-                    return index >= (this.page - 1) * num && index < this.page * num
-                })
-                this.album = fii
-                this.totalPage = Math.ceil(fi.length / num)
-                setTimeout(() => {
-                    if (from === 'curyear' || from === 'page') {
-                        let t1 = new TimelineMax()
-                        TweenMax.set('.pic', {
-                            z: -21200,
-                            rotationY: 0,
-                            opacity: 0
-                        })
-                        let tw = TweenMax.staggerTo('.pic', 2,
-                            {
-                                z: 0,
-                                rotationY: 360,
-                                opacity: 1
-                            }, .2
-                        );
-                        t1.add(tw)
-                    }
-                }, 200)
-            },
-            me() {
-                //
-                let target = event.currentTarget
-                if (target.querySelector('.time')) {
-                    let mark = target.querySelector('.mark')
-                    let time = target.querySelector('.time')
-                    let title = target.querySelector('.title')
-                    TweenMax.to([mark, time, title], .5,
-                        {
-                            opacity: 1
-                        })
-                    TweenMax.staggerTo([time, title], .5,
-                        {
-                            y: 0
-                        }, .1)
-                }
+  function renderYears() {
+    const counts = new Map();
+    for (const r of state.rows) counts.set(r.year, (counts.get(r.year) || 0) + 1);
+    const keys = [...counts.keys()].sort((a, b) => b.localeCompare(a));
+    yearsEl.innerHTML = '';
+    const mk = (val, label, count) => {
+      const b = el('button', 'year-pill' + (state.year === val ? ' active' : ''));
+      b.appendChild(el('span', '', label));
+      b.appendChild(el('small', '', count));
+      b.onclick = () => { state.year = val; renderYears(); renderGrid(); };
+      return b;
+    };
+    yearsEl.appendChild(mk('all', '全部', state.rows.length));
+    keys.forEach(k => yearsEl.appendChild(mk(k, k === '未知' ? '未标日期' : k + ' 年', counts.get(k))));
+  }
 
-            },
-            ml() {
-                let target = event.currentTarget
-                if (target.querySelector('.time')) {
-                    let mark = target.querySelector('.mark')
-                    let time = target.querySelector('.time')
-                    let title = target.querySelector('.title')
-                    TweenMax.to([mark, time, title], .5,
-                        {
-                            opacity: 0
-                        })
-                    TweenMax.staggerTo([time, title], .5,
-                        {
-                            y: 100
-                        }, .1)
-                }
-            },
-            tanWin(id) {
-                this.show = true
-                let fi = this.albumAll.filter((el) => {
-                    return el.id === id
-                })
-                this.albumName = fi[0].title
-                let reg = new RegExp('(?<=((video|img)[^>]*src="))[^"]*', 'gi');  //提取IMG
-                this.config = fi[0].nr.match(reg)
-                //event.currentTarget.querySelector('video').play()
-            },
-            gb() {
-                this.show = false
-            },
-            mousedown() {
-                this.isdown = true
-                this.oldx = event.pageX
-            },
-            mousemove() {
-                if (this.isdown) {
-                    this.movex = (event.pageX - this.oldx)
-                    if (this.curpage === 1) {//如果当前在第一张
-                        if (this.movex > 0) {
-                            this.movex = (event.pageX - this.oldx) * 0.4
-                        }
-                    }
-                    if (this.curpage === this.config.length) {//如果当前在第一张
-                        if (this.movex < 0) {
-                            this.movex = (event.pageX - this.oldx) * 0.4
-                        }
-                    }
-                }
-            },
-            mouseup() {
-                this.isdown = false
-                if (this.movex + this.posx >= 0) {
-                    this.curpage = 1
-                } else if (this.movex + this.posx <= -this.sw * (this.config.length - 1)) {
-                    this.curpage = this.config.length
+  function filteredRows() {
+    const q = state.query.trim().toLowerCase();
+    return state.rows.filter(r => {
+      if (state.year !== 'all' && r.year !== state.year) return false;
+      if (q && !(`${r.title} ${r.mtime} ${r.year}`.toLowerCase().includes(q))) return false;
+      return true;
+    }).sort((a, b) => state.sort === 'desc'
+      ? (b.mtime || '').localeCompare(a.mtime || '') || String(b.id).localeCompare(String(a.id))
+      : (a.mtime || '').localeCompare(b.mtime || '') || String(a.id).localeCompare(String(b.id)));
+  }
 
-                } else {
-                    if (this.movex < 0) {//左滑动
-                        if (Math.abs(this.movex) >= this.sw / 6) {//滑动的距离大于1/4的屏幕
-                            this.curpage++
-                        }
-                    } else {
-                        if (Math.abs(this.movex) >= this.sw / 6) {//滑动的距离大于1/4的屏幕
-                            this.curpage--
-                        }
-                    }
-                }
-                this.movex = 0
+  function renderGrid() {
+    const list = filteredRows();
+    $('resultTitle').textContent = state.year === 'all' ? '全部相册' : `${state.year} 年的相册`;
+    $('resultCount').textContent = `共 ${list.length} 本${state.query ? ` · 搜索「${state.query}」` : ''}`;
+    content.innerHTML = '';
+    if (!list.length) {
+      const box = el('div', 'state');
+      box.appendChild(el('div', 'icon', '🖼'));
+      box.appendChild(el('h3', '', '这里还没有相册'));
+      box.appendChild(el('p', '', '换个年份或关键词试试看。'));
+      const clear = el('button', 'btn', '查看全部相册');
+      clear.onclick = () => { state.year = 'all'; state.query = ''; $('search').value = ''; $('searchClear').classList.remove('show'); renderYears(); renderGrid(); };
+      box.appendChild(clear);
+      content.appendChild(box);
+      return;
+    }
+    const grid = el('div', 'grid');
+    let lastYear = null;
+    for (const row of list) {
+      if (state.year === 'all' && row.year !== lastYear) {
+        lastYear = row.year;
+        const d = el('div', 'year-divider');
+        d.appendChild(el('span', '', row.year === '未知' ? '未标日期' : row.year));
+        d.appendChild(el('small', '', '·'));
+        grid.appendChild(d);
+      }
+      const card = el('article', 'card');
+      card.tabIndex = 0;
+      card.setAttribute('role', 'button');
+      card.setAttribute('aria-label', `打开相册：${row.title}`);
+      const cover = el('div', 'card-cover');
+      if (row.cover) cover.appendChild(photoEl(row.cover, row.title));
+      else cover.appendChild(el('div', 'fallback', '暂无封面'));
+      const badge = el('div', 'badge');
+      badge.appendChild(el('span', '', '▣'));
+      badge.appendChild(el('span', '', String(row.photoCount)));
+      if (row.videoCount) { badge.appendChild(el('span', '', '· ▶')); badge.appendChild(el('span', '', String(row.videoCount))); }
+      cover.appendChild(badge);
+      card.appendChild(cover);
+      const body = el('div', 'card-body');
+      body.appendChild(el('h3', 'card-title', row.title));
+      const meta = el('div', 'card-meta');
+      meta.appendChild(el('span', 'date', row.mtime || '日期未记录'));
+      meta.appendChild(el('span', 'arrow', '查看相册 →'));
+      body.appendChild(meta);
+      card.appendChild(body);
+      card.onclick = () => openAlbum(row);
+      card.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAlbum(row); } };
+      grid.appendChild(card);
+    }
+    content.appendChild(grid);
+  }
 
-            },
-            mouseleave() {
-                this.isdown = false
-                if (this.movex + this.posx >= 0) {
-                    this.curpage = 1
-                } else if (this.movex + this.posx <= -this.sw * (this.config.length - 1)) {
-                    this.curpage = this.config.length
+  function openAlbum(row) {
+    state.activeAlbum = row;
+    $('modalTitle').textContent = row.title;
+    $('modalSub').innerHTML = '';
+    $('modalSub').appendChild(el('span', '', formatDate(row.mtime)));
+    $('modalSub').appendChild(el('span', '', `${row.photoCount} 张照片`));
+    if (row.videoCount) $('modalSub').appendChild(el('span', '', `${row.videoCount} 段视频`));
 
-                } else {
-                    if (this.movex < 0) {//左滑动
-                        if (Math.abs(this.movex) >= this.sw / 6) {//滑动的距离大于1/4的屏幕
-                            this.curpage++
-                        }
-                    } else {
-                        if (Math.abs(this.movex) >= this.sw / 6) {//滑动的距离大于1/4的屏幕
-                            this.curpage--
-                        }
-                    }
-                }
-                this.movex = 0
-
-            },
-            touchstart() {
-                this.isdown = true
-                this.oldx = event.targetTouches[0].pageX
-            },
-            touchmove() {
-                if (this.isdown) {
-                    this.movex = (event.targetTouches[0].pageX - this.oldx)
-                    if (this.curpage === 1) {//如果当前在第一张
-                        if (this.movex > 0) {
-                            this.movex = (event.targetTouches[0].pageX - this.oldx) * 0.4
-                        }
-                    }
-                    if (this.curpage === this.config.length) {//如果当前在第一张
-                        if (this.movex < 0) {
-                            this.movex = (event.targetTouches[0].pageX - this.oldx) * 0.4
-                        }
-                    }
-                }
-            },
-            touchend() {
-                this.isdown = false
-                if (this.movex + this.posx >= 0) {
-                    this.curpage = 1
-                } else if (this.movex + this.posx <= -this.sw * (this.config.length - 1)) {
-                    this.curpage = this.config.length
-
-                } else {
-                    if (this.movex < 0) {//左滑动
-                        if (Math.abs(this.movex) >= this.sw / 6) {//滑动的距离大于1/4的屏幕
-                            this.curpage++
-                        }
-                    } else {
-                        if (Math.abs(this.movex) >= this.sw / 6) {//滑动的距离大于1/4的屏幕
-                            this.curpage--
-                        }
-                    }
-                }
-                this.movex = 0
-            },
-            mousedown1() {
-                this.isdown1 = true
-                this.oldx1 = event.pageX
-            },
-            mousemove1() {
-                let liw = event.currentTarget.querySelector('li').scrollWidth
-                let maxw = -((liw + 5) * this.config.length - document.querySelector('.thumbpic').offsetWidth)
-                if (this.isdown1 && maxw < 0) {
-                    this.movex1 = (event.pageX - this.oldx1)
-                    if (this.movex1 + this.posx1 >= 0) {
-                        this.movex1 = 0
-                        this.posx1 = 0
-                    } else if (this.movex1 + this.posx1 <= maxw) {
-                        this.posx1 = maxw
-                        this.movex1 = 0
-                    }
-
-                }
-            },
-            mouseup1() {
-                this.isdown1 = false
-                this.posx1 = this.posx1 + this.movex1
-                this.movex1 = 0
-
-            },
-            mouseleave1() {
-                this.isdown1 = false
-                this.posx1 = this.posx1 + this.movex1
-                this.movex1 = 0
-            },
-            touchstart1() {
-                this.isdown1 = true
-                this.oldx1 = event.targetTouches[0].pageX
-            },
-            touchmove1() {
-                let liw = event.currentTarget.querySelector('li').scrollWidth + 1
-                let maxw = -((liw + 5) * this.config.length - document.querySelector('.thumbpic').offsetWidth)
-                if (this.isdown1) {
-                    this.movex1 = (event.targetTouches[0].pageX - this.oldx1)
-                    if (this.movex1 + this.posx1 >= 0) {
-                        this.movex1 = 0
-                        this.posx1 = 0
-                    } else if (this.movex1 + this.posx1 <= maxw) {
-                        this.posx1 = maxw
-                        this.movex1 = 0
-                    }
-                }
-            },
-            touchend1() {
-                this.isdown1 = false
-                this.posx1 = this.posx1 + this.movex1
-                this.movex1 = 0
-            },
-            playmucis() {
-                this.first = false
-                this.chulimusic()
-            },
-            pausemucis() {
-                this.play = false
-                this.mymusic.pause()
-                this.temcurtime = this.mymusic.currentTime
-                clearInterval(this.setinter)
-            },
-            prev() {
-                this.first = false
-                this.xh--
-                if (this.xh < 0) {
-                    this.xh = this.music.length - 1
-                }
-            },
-            next() {
-                this.first = false
-                this.xh++
-                if (this.xh > this.music.length - 1) {
-                    this.xh = 0
-                }
-            },
-            chulimusic() {
-                this.canplay = true
-                this.mymusic.currentTime = this.temcurtime
-                this.curtime = this.mymusic.currentTime
-
-                if (!this.first) {
-                    this.play = true
-                    this.mymusic.play()
-                    this.setinter = setInterval(() => {
-                        this.curtime = this.mymusic.currentTime
-                        var pos = this.curtime / this.total * 100
-                        this.si1.go(pos)
-                        if (this.curtime >= this.total) {
-                            this.next()
-                        }
-                    }, 1000)
-                }
-            },
-            preloadAudio(url) {
-                let audio = new Audio();
-                audio.addEventListener('loadedmetadata', () => {
-                    this.total = audio.duration
-                }, false);
-                audio.addEventListener('canplaythrough', this.chulimusic, false);
-
-                audio.addEventListener('error', function failed(e) {
-                    console.log("COULD NOT LOAD AUDIO");
-                });
-                audio.src = url;
-                audio.load();
-                this.mymusic.src = url
-                this.temcurtime = 0
-                this.mymusic.currentTime = 0
-            }
+    const body = $('modalBody');
+    body.innerHTML = '';
+    $('albumModal').classList.add('open');
+    document.body.classList.add('no-scroll');
+    if (!row.media.length) {
+      const empty = el('div', 'state');
+      empty.appendChild(el('p', '', '这本相册里暂时没有图片或视频。'));
+      body.appendChild(empty);
+    } else {
+      const mg = el('div', 'media-grid');
+      let photoIdx = 0;
+      const imageList = [];
+      for (const m of row.media) {
+        if (m.type === 'video') {
+          const item = el('div', 'media-item');
+          item.style.cursor = 'default';
+          const v = document.createElement('video');
+          v.src = m.url; v.controls = true; v.preload = 'metadata';
+          item.appendChild(v);
+          item.appendChild(el('span', 'vtag', '▶ 视频'));
+          mg.appendChild(item);
+        } else {
+          const idx = ++photoIdx;
+          imageList.push(m.url);
+          const item = el('div', 'media-item');
+          item.appendChild(photoEl(m.url, `${row.title} 第 ${idx} 张`));
+          item.appendChild(el('span', 'idx', String(idx)));
+          item.onclick = () => openLightbox(imageList, idx - 1, row.title);
+          mg.appendChild(item);
         }
-    })
-</script>
+      }
+      body.appendChild(mg);
+    }
+    if (location.hash !== '#album/' + encodeURIComponent(row.id)) history.replaceState(null, '', '#album/' + encodeURIComponent(row.id));
+  }
 
+  function closeAlbum() {
+    $('albumModal').classList.remove('open');
+    state.activeAlbum = null;
+    if (location.hash.startsWith('#album/')) history.replaceState(null, '', location.pathname + location.search);
+    if (!$('lightbox').classList.contains('open')) document.body.classList.remove('no-scroll');
+  }
+
+  function openLightbox(images, index, title) {
+    state.lbImages = images;
+    state.lbIndex = index;
+    state.lbTitle = title;
+    $('lightbox').classList.add('open');
+    document.body.classList.add('no-scroll');
+    updateLightbox();
+  }
+  function updateLightbox() {
+    const imgs = state.lbImages;
+    const url = imgs[state.lbIndex];
+    $('lbImg').src = url;
+    $('lbImg').alt = `${state.lbTitle} · 第 ${state.lbIndex + 1} 张`;
+    $('lbTitle').textContent = state.lbTitle;
+    $('lbCount').textContent = `${state.lbIndex + 1} / ${imgs.length}`;
+    $('lbOpen').href = url;
+    $('lbPrev').style.display = imgs.length > 1 ? 'grid' : 'none';
+    $('lbNext').style.display = imgs.length > 1 ? 'grid' : 'none';
+  }
+  function stepLightbox(d) {
+    const n = state.lbImages.length;
+    if (n <= 1) return;
+    state.lbIndex = (state.lbIndex + d + n) % n;
+    updateLightbox();
+  }
+  function closeLightbox() {
+    $('lightbox').classList.remove('open');
+    if (!$('albumModal').classList.contains('open')) document.body.classList.remove('no-scroll');
+  }
+
+  // 事件绑定
+  let searchTimer;
+  $('search').addEventListener('input', (e) => {
+    clearTimeout(searchTimer);
+    const val = e.target.value;
+    $('searchClear').classList.toggle('show', !!val);
+    searchTimer = setTimeout(() => { state.query = val; renderGrid(); }, 150);
+  });
+  $('searchClear').onclick = () => {
+    $('search').value = ''; state.query = '';
+    $('searchClear').classList.remove('show'); renderGrid(); $('search').focus();
+  };
+  $('sortBtn').onclick = () => {
+    state.sort = state.sort === 'desc' ? 'asc' : 'desc';
+    $('sortLabel').textContent = state.sort === 'desc' ? '最新优先' : '最早优先';
+    renderGrid();
+  };
+  $('refreshBtn').onclick = loadData;
+  $('modalClose').onclick = closeAlbum;
+  $('albumModal').addEventListener('click', (e) => { if (e.target === $('albumModal')) closeAlbum(); });
+  $('lbClose').onclick = closeLightbox;
+  $('lbPrev').onclick = () => stepLightbox(-1);
+  $('lbNext').onclick = () => stepLightbox(1);
+  $('lightbox').addEventListener('click', (e) => { if (e.target === $('lightbox') || e.target.classList.contains('lb-stage')) closeLightbox(); });
+  document.addEventListener('keydown', (e) => {
+    if ($('lightbox').classList.contains('open')) {
+      if (e.key === 'Escape') closeLightbox();
+      else if (e.key === 'ArrowLeft') stepLightbox(-1);
+      else if (e.key === 'ArrowRight') stepLightbox(1);
+    } else if (e.key === 'Escape' && $('albumModal').classList.contains('open')) {
+      closeAlbum();
+    }
+  });
+
+  loadData();
+})();
+</script>
 </body>
 </html>
